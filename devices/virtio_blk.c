@@ -10,11 +10,15 @@
 #define F_RO (1ull << 5)
 #define F_BLK_SIZE (1ull << 6)
 #define F_FLUSH (1ull << 9)
+#define F_DISCARD (1ull << 13)
+#define F_WRITE_ZEROES (1ull << 14)
 
 #define T_IN 0
 #define T_OUT 1
 #define T_FLUSH 4
 #define T_GET_ID 8
+#define T_DISCARD 11
+#define T_WRITE_ZEROES 13
 #define T_APPLE_BARRIER 0x10000
 
 #define S_OK 0
@@ -53,6 +57,23 @@ static uint32_t readable(const HvVirtqElem *e) {
     return n;
 }
 
+/* A discard or write-zeroes request: ranges of 16 bytes (sector, sectors, flags) after the header. */
+static uint8_t release(HvVirtioBlk *b, const HvVirtqElem *e, uint32_t type) {
+    static int told;
+    if (!told++)
+        fprintf(stderr, "hengevm: disk: the Mac says which space it has freed (%s): it goes back to the device\n",
+                type == T_DISCARD ? "discard" : "write zeroes");
+    uint32_t rlen = readable(e);
+    struct { uint64_t sector; uint32_t sectors, flags; } range;
+    for (uint32_t at = 16; at + sizeof range <= rlen; at += sizeof range) {
+        if (hv_virtq_read(&b->vio, e, at, &range, sizeof range) != sizeof range) return S_IOERR;
+        if (range.sector > b->disk->size / 512 || range.sectors > b->disk->size / 512 - range.sector) return S_IOERR;
+        if (hv_disk_release(b->disk, range.sector * 512, (uint64_t)range.sectors * 512, type == T_WRITE_ZEROES) != 0)
+            return S_IOERR;
+    }
+    return S_OK;
+}
+
 /* Worker thread. */
 static int handle(HvVirtioBlk *b, HvVirtqElem *e, uint32_t *written) {
     HvVirtio *v = &b->vio;
@@ -84,6 +105,10 @@ static int handle(HvVirtioBlk *b, HvVirtqElem *e, uint32_t *written) {
         break;
     }
     case T_APPLE_BARRIER: /* a no-op here, as in QEMU: requests complete in order */
+        break;
+    case T_DISCARD:
+    case T_WRITE_ZEROES:
+        status = b->disk->readonly ? S_IOERR : release(b, e, hdr.type);
         break;
     default:
         status = S_UNSUPP;
@@ -265,7 +290,8 @@ HvVirtioBlk *hv_virtio_blk_create(HvMachine *m, HvPcie *bus, HvDisk *disk, int a
     HvVirtioBlk *b = calloc(1, sizeof *b);
     if (!b) return NULL;
     HvVirtio *v = &b->vio;
-    hv_virtio_init(v, m, 2, 0x010000, 1, F_SEG_MAX | F_BLK_SIZE | F_FLUSH | (disk->readonly ? F_RO : 0));
+    hv_virtio_init(v, m, 2, 0x010000, 1, F_SEG_MAX | F_BLK_SIZE | F_FLUSH |
+                   (disk->readonly ? F_RO : F_DISCARD | F_WRITE_ZEROES));
     v->dev = b;
     v->notify = notify;
     b->disk = disk;
@@ -295,6 +321,15 @@ HvVirtioBlk *hv_virtio_blk_create(HvMachine *m, HvPcie *bus, HvDisk *disk, int a
     memcpy(v->config + 12, &seg_max, 4);
     memcpy(v->config + 20, &blk_size, 4);
     memcpy(v->config + 34, &num_queues, 2);
+    /* Discard and write zeroes: up to 1 GB a range, 32 ranges a request, any 4 KB block. */
+    uint32_t max_sectors = 1u << 21, max_seg = 32, align = 8;
+    uint8_t may_unmap = 1;
+    memcpy(v->config + 36, &max_sectors, 4); /* max_discard_sectors */
+    memcpy(v->config + 40, &max_seg, 4);     /* max_discard_seg */
+    memcpy(v->config + 44, &align, 4);       /* discard_sector_alignment */
+    memcpy(v->config + 48, &max_sectors, 4); /* max_write_zeroes_sectors */
+    memcpy(v->config + 52, &max_seg, 4);     /* max_write_zeroes_seg */
+    memcpy(v->config + 56, &may_unmap, 1);   /* write_zeroes_may_unmap */
     memcpy(v->config + 60, &apple_type, 4);
     v->config_len = 96;
     if (apple_variant) {
