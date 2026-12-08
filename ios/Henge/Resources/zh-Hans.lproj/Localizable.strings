@@ -214,6 +214,7 @@
 "Bluetooth Mouse" = "蓝牙鼠标";
 "Pointer speed" = "指针速度";
 "Reverse scrolling" = "反向滚动";
+"Space the Mac frees goes back to this device as the Mac reports it. If this stays well above what the Mac's own storage settings show, open Terminal in the Mac, run  `dd if=/dev/zero of=~/zeros bs=1m; rm ~/zeros`  and wait for it to finish: the free space it fills with zeros is given back." = "Mac 释放的空间会在 Mac 报告时还给本机。如果这里的数字一直明显高于 Mac 自己“存储空间”里显示的用量，请在 Mac 里打开“终端”，运行  `dd if=/dev/zero of=~/zeros bs=1m; rm ~/zeros`  并等它运行完：被零填满的空闲空间会还给本机。";
 "Keep clear of the rounded corners" = "避开屏幕圆角";
 "A little" = "一点";
 "More" = "较多";

@@ -98,6 +98,10 @@ struct MacSettingsView: View {
                         Text(L("of \(ByteText.string(UInt64(max(mac.diskBytes, 0))))")).font(.system(size: 16)).foregroundStyle(Desk.dim)
                     }
                     DeskBar(fraction: Double(mac.bytesUsed) / Double(max(mac.diskBytes, 1)))
+                    Text("Space the Mac frees goes back to this device as the Mac reports it. If this stays well above what the Mac's own storage settings show, open Terminal in the Mac, run  `dd if=/dev/zero of=~/zeros bs=1m; rm ~/zeros`  and wait for it to finish: the free space it fills with zeros is given back.")
+                        .font(.system(size: 13)).foregroundStyle(Desk.dim)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(17)
                 .deskCard()
