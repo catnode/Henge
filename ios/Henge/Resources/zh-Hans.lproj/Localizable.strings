@@ -214,6 +214,12 @@
 "Bluetooth Mouse" = "蓝牙鼠标";
 "Pointer speed" = "指针速度";
 "Reverse scrolling" = "反向滚动";
+"Grouped memory accesses (experimental)" = "分组内存访问（实验性）";
+"Display refresh events (experimental)" = "显示刷新事件（实验性）";
+"macOS draws a frame for every refresh: 30 Hz leaves the most of the emulated CPU to apps, at the cost of choppier animation; 60 Hz is smoother. Faster disk writes order them without waiting for a full sync; a sudden power loss could lose the last ones. Quicker wake keeps an idle CPU watching for work for 50 µs, at some battery cost. Superblocks let translated code run past conditional branches. Grouped memory accesses were about 11% faster on an iPad whose Mac kept its CPUs busy. Display refresh events keep animations and video wallpapers from freezing when nothing else draws. Changes apply the next time a Mac starts." = "macOS 每次刷新都要画一帧：30 Hz 给程序留下最多的模拟 CPU，但动画不够流畅；60 Hz 更流畅。“更快的磁盘写入”不等完整同步就排好写入顺序，突然断电可能丢失最后几笔。“更快从空闲唤醒”让空闲的 CPU 先等 50 微秒再休眠，会多耗一点电。Superblocks 让翻译后的代码越过条件分支继续执行。“分组内存访问”在一台 CPU 一直忙碌的 iPad 上测得快了约 11%。“显示刷新事件”让动画和动态壁纸在没有其他内容绘制时也不卡住。改动在下次启动 Mac 时生效。";
+"New Macs" = "新建的 Mac";
+"Disk size" = "磁盘大小";
+"The most a newly installed Mac can store. The disk only takes the device's space that the Mac actually fills, so a larger one costs nothing up front. A Mac already installed keeps its size: macOS keeps its recovery system right after its own space, so that space cannot grow in place." = "新安装的 Mac 最多能存多少。磁盘只占用 Mac 实际写入的空间，选大一些不会先占用手机空间。已经安装好的 Mac 保持原大小：macOS 把恢复系统放在自己的空间后面，所以那块空间无法原地扩大。";
 "Space the Mac frees goes back to this device as the Mac reports it. If this stays well above what the Mac's own storage settings show, open Terminal in the Mac, run  `dd if=/dev/zero of=~/zeros bs=1m; rm ~/zeros`  and wait for it to finish: the free space it fills with zeros is given back." = "Mac 释放的空间会在 Mac 报告时还给本机。如果这里的数字一直明显高于 Mac 自己“存储空间”里显示的用量，请在 Mac 里打开“终端”，运行  `dd if=/dev/zero of=~/zeros bs=1m; rm ~/zeros`  并等它运行完：被零填满的空闲空间会还给本机。";
 "Keep clear of the rounded corners" = "避开屏幕圆角";
 "A little" = "一点";

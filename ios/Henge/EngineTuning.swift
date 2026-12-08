@@ -8,6 +8,8 @@ enum EngineTuning {
     static let superblocksKey = "henge.perf.superblocks"
     static let wfiSpinKey = "henge.perf.wfiSpin"
     static let fastFlushKey = "henge.perf.fastFlush"
+    static let groupsKey = "henge.perf.groups"
+    static let vblankKey = "henge.perf.vblank"
 
     static let defaults: [String: String] = [
         // 60, not 120: every frame macOS draws is emulated and replayed, so 120 Hz
@@ -24,6 +26,10 @@ enum EngineTuning {
         if [30, 120].contains(d.integer(forKey: refreshKey)) { env["HV_HZ"] = String(d.integer(forKey: refreshKey)) }
         if d.bool(forKey: superblocksKey) { env["HV_SUPERBLOCKS"] = "1" } else { unsetenv("HV_SUPERBLOCKS") }
         if d.bool(forKey: wfiSpinKey) { env["HV_WFI_SPIN"] = "50" }
+        // Upstream #164, measured on an iPad: grouped memory accesses ~11% faster where the guest CPUs are busy;
+        // the display's refresh event cut a display link's freezes from 5 rounds of 6 to 1.
+        if d.bool(forKey: groupsKey) { env["HV_GROUPS"] = "1" } else { unsetenv("HV_GROUPS") }
+        if d.bool(forKey: vblankKey) { env["HV_PVG_VBLANK"] = "1" } else { unsetenv("HV_PVG_VBLANK") }
         if d.object(forKey: fastFlushKey) as? Bool == false { env["HV_FLUSH"] = "0" }
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         // GPU command trace: on while Documents/trace-on exists (it is checked every frame, so it can be toggled live).

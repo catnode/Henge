@@ -58,6 +58,7 @@ struct SessionView: View {
     @State private var helperRunning = false
     @State private var shown = CGSize(width: 0.5, height: 0.5) // how much of the Mac's screen the zoomed view shows
     @Environment(\.scenePhase) private var scenePhase
+    @State private var pasteboardTurn = 0
 
 
     var body: some View {
@@ -467,6 +468,8 @@ struct SessionView: View {
     }
 
     /// The system's paste button: iOS asks no permission for it, as it would if the app read the clipboard itself.
+    /// iOS decides once whether it shows (only while there is text to paste), and did not look again when text was
+    /// copied in another app meanwhile (upstream #226): it is made anew whenever the pasteboard changes or Henge comes back.
     private var pasteTool: some View {
         PasteButton(payloadType: String.self) { texts in
             if let text = texts.first { Sharing.paste(text) }
@@ -474,6 +477,9 @@ struct SessionView: View {
         .labelStyle(.iconOnly)
         .buttonBorderShape(.circle)
         .tint(Desk.raised)
+        .id(pasteboardTurn)
+        .onReceive(NotificationCenter.default.publisher(for: UIPasteboard.changedNotification)) { _ in pasteboardTurn += 1 }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in pasteboardTurn += 1 }
     }
 
     /// Hides the session's controls; four fingers on the screen bring them back. The first few times say so.

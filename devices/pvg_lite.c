@@ -752,6 +752,8 @@ static void do_mapper(HvPvgLite *p) {
 static void vblank(HvPvgLite *p) {
     static int on = -1;
     static uint64_t period, next;
+    static HvPvgLite *seen;
+    if (seen != p) seen = p, on = -1; /* read again for each Mac started: Settings can change it in between */
     if (on < 0) {
         on = getenv("HV_PVG_VBLANK") && atoi(getenv("HV_PVG_VBLANK"));
         const char *hz = getenv("HV_HZ");
